@@ -603,10 +603,6 @@ function toInlineTypeName(parentTypeName, fieldName) {
   return `${parentTypeName}${pascalCase(fieldName)}`;
 }
 __name(toInlineTypeName, "toInlineTypeName");
-function toClientProcMethodName(rpcName, procName) {
-  return `${camelCase(rpcName)}${pascalCase(procName)}`;
-}
-__name(toClientProcMethodName, "toClientProcMethodName");
 function toLowerFirst(value) {
   if (value.length === 0) return value;
   return value.charAt(0).toLowerCase() + value.slice(1);
@@ -2074,20 +2070,18 @@ function renderClientFacade(g, context) {
   g.block(() => {
     g.line("private readonly intClient: internalClient;");
     g.line("public readonly rpcs: ClientRPCRegistry;");
-    g.line("public readonly procs: ProcRegistry;");
     g.break();
     g.line("constructor(intClient: internalClient) {");
     g.block(() => {
       g.line("this.intClient = intClient;");
       g.line("this.rpcs = new ClientRPCRegistry(intClient);");
-      g.line("this.procs = new ProcRegistry(intClient);");
     });
     g.line("}");
   });
   g.line("}");
   g.break();
   renderRPCRegistry(g, context);
-  renderProcedureRegistry(g, context);
+  renderProcedureBuilders(g, context);
 }
 __name(renderClientFacade, "renderClientFacade");
 function renderRPCRegistry(g, context) {
@@ -2209,17 +2203,6 @@ function renderRPCClientClass(g, service) {
     });
     g.line("}");
     g.break();
-    for (const procedure of service.procs) {
-      writeDocComment(g, {
-        doc: procedure.doc,
-        annotations: procedure.annotations,
-        fallback: `Creates a call builder for ${service.name}.${procedure.name}.`
-      });
-      g.line(
-        `${procedure.serverMethodName}(): Proc${procedure.rpcName}${procedure.name}Builder { return new Proc${procedure.rpcName}${procedure.name}Builder(this.intClient, ${JSON.stringify(procedure.rpcName)}, ${JSON.stringify(procedure.name)}); }`
-      );
-      g.break();
-    }
   });
   g.line("}");
   g.break();
@@ -2254,38 +2237,12 @@ function renderRPCProcedureRegistry(g, service) {
   g.break();
 }
 __name(renderRPCProcedureRegistry, "renderRPCProcedureRegistry");
-function renderProcedureRegistry(g, context) {
-  writeDocComment(g, {
-    fallback: "Registry exposing every generated procedure builder."
-  });
-  g.line("class ProcRegistry {");
-  g.block(() => {
-    g.line("private readonly intClient: internalClient;");
-    g.line("constructor(intClient: internalClient) {");
-    g.block(() => {
-      g.line("this.intClient = intClient;");
-    });
-    g.line("}");
-    g.break();
-    for (const procedure of context.procs) {
-      writeDocComment(g, {
-        doc: procedure.doc,
-        annotations: procedure.annotations,
-        fallback: `Creates a call builder for ${procedure.rpcName}.${procedure.name}.`
-      });
-      g.line(
-        `${procedure.clientMethodName}(): Proc${procedure.rpcName}${procedure.name}Builder { return new Proc${procedure.rpcName}${procedure.name}Builder(this.intClient, ${JSON.stringify(procedure.rpcName)}, ${JSON.stringify(procedure.name)}); }`
-      );
-      g.break();
-    }
-  });
-  g.line("}");
-  g.break();
+function renderProcedureBuilders(g, context) {
   for (const procedure of context.procs) {
     renderProcedureBuilder(g, procedure);
   }
 }
-__name(renderProcedureRegistry, "renderProcedureRegistry");
+__name(renderProcedureBuilders, "renderProcedureBuilders");
 function renderRuntimeTypeReference(typeName) {
   return typeName ? `vdlTypes.${typeName}` : "Void";
 }
@@ -3350,7 +3307,7 @@ function renderServerFacade(g, context) {
   g.break();
   for (const service of context.services) {
     renderServiceClass(g, service);
-    renderProcedureRegistry2(g, service);
+    renderProcedureRegistry(g, service);
     for (const procedure of service.procs) {
       renderProcedureEntry(g, procedure);
     }
@@ -3413,7 +3370,7 @@ function renderServiceClass(g, service) {
   g.break();
 }
 __name(renderServiceClass, "renderServiceClass");
-function renderProcedureRegistry2(g, service) {
+function renderProcedureRegistry(g, service) {
   writeDocComment(g, {
     fallback: `Registry exposing every generated procedure entry for ${service.name}.`
   });
@@ -3439,7 +3396,7 @@ function renderProcedureRegistry2(g, service) {
   g.line("}");
   g.break();
 }
-__name(renderProcedureRegistry2, "renderProcedureRegistry");
+__name(renderProcedureRegistry, "renderProcedureRegistry");
 function renderProcedureEntry(g, proc) {
   const inputType = renderRuntimeTypeReference2(proc.inputTypeName);
   const outputType = renderRuntimeTypeReference2(proc.outputTypeName);
@@ -3987,7 +3944,6 @@ function buildProcDescriptor(serviceType, field) {
     rpcName: serviceType.name,
     rpcAccessorName: camelCase(serviceType.name),
     name: field.name,
-    clientMethodName: toClientProcMethodName(serviceType.name, field.name),
     serverMethodName: field.name,
     procTypeName,
     inputTypeName: inputField ? toInlineTypeName(procTypeName, inputField.name) : void 0,
