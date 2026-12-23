@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  toClientProcMethodName,
-  toInlineTypeName,
-  toLowerFirst,
-} from "./naming";
+import { toInlineTypeName, toLowerFirst } from "./naming";
 
 describe("toLowerFirst", () => {
   it("lowercases the first letter and keeps the rest untouched", () => {
@@ -26,9 +22,5 @@ describe("inline type names", () => {
   it("derives nested type names from parent and field names", () => {
     expect(toInlineTypeName("Messages", "send")).toBe("MessagesSend");
     expect(toInlineTypeName("MessagesSend", "input")).toBe("MessagesSendInput");
-  });
-
-  it("derives flattened client method names", () => {
-    expect(toClientProcMethodName("Messages", "send")).toBe("messagesSend");
   });
 });

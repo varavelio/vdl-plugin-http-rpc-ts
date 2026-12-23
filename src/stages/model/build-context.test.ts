@@ -72,7 +72,6 @@ describe("createGeneratorContext", () => {
       rpcName: "Messages",
       rpcAccessorName: "messages",
       name: "sendMessage",
-      clientMethodName: "messagesSendMessage",
       serverMethodName: "sendMessage",
       procTypeName: "MessagesSendMessage",
       inputTypeName: "MessagesSendMessageInput",

@@ -11,16 +11,6 @@ export function toInlineTypeName(
 }
 
 /**
- * Returns the client-side flattened method name for a service procedure.
- */
-export function toClientProcMethodName(
-  rpcName: string,
-  procName: string,
-): string {
-  return `${strings.camelCase(rpcName)}${strings.pascalCase(procName)}`;
-}
-
-/**
  * Applies the VPP-2 route rule to an RPC service name.
  */
 export function toLowerFirst(value: string): string {

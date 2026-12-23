@@ -194,14 +194,12 @@ function renderClientFacade(
   g.block(() => {
     g.line("private readonly intClient: internalClient;");
     g.line("public readonly rpcs: ClientRPCRegistry;");
-    g.line("public readonly procs: ProcRegistry;");
     g.break();
 
     g.line("constructor(intClient: internalClient) {");
     g.block(() => {
       g.line("this.intClient = intClient;");
       g.line("this.rpcs = new ClientRPCRegistry(intClient);");
-      g.line("this.procs = new ProcRegistry(intClient);");
     });
     g.line("}");
   });
@@ -209,7 +207,7 @@ function renderClientFacade(
   g.break();
 
   renderRPCRegistry(g, context);
-  renderProcedureRegistry(g, context);
+  renderProcedureBuilders(g, context);
 }
 
 /**
@@ -351,18 +349,6 @@ function renderRPCClientClass(
     });
     g.line("}");
     g.break();
-
-    for (const procedure of service.procs) {
-      writeDocComment(g, {
-        doc: procedure.doc,
-        annotations: procedure.annotations,
-        fallback: `Creates a call builder for ${service.name}.${procedure.name}.`,
-      });
-      g.line(
-        `${procedure.serverMethodName}(): Proc${procedure.rpcName}${procedure.name}Builder { return new Proc${procedure.rpcName}${procedure.name}Builder(this.intClient, ${JSON.stringify(procedure.rpcName)}, ${JSON.stringify(procedure.name)}); }`,
-      );
-      g.break();
-    }
   });
   g.line("}");
   g.break();
@@ -405,40 +391,12 @@ function renderRPCProcedureRegistry(
 }
 
 /**
- * Emits the flattened procedure registry.
+ * Emits one typed procedure builder per generated procedure.
  */
-function renderProcedureRegistry(
+function renderProcedureBuilders(
   g: ReturnType<typeof newGenerator>,
   context: GeneratorContext,
 ): void {
-  writeDocComment(g, {
-    fallback: "Registry exposing every generated procedure builder.",
-  });
-  g.line("class ProcRegistry {");
-  g.block(() => {
-    g.line("private readonly intClient: internalClient;");
-    g.line("constructor(intClient: internalClient) {");
-    g.block(() => {
-      g.line("this.intClient = intClient;");
-    });
-    g.line("}");
-    g.break();
-
-    for (const procedure of context.procs) {
-      writeDocComment(g, {
-        doc: procedure.doc,
-        annotations: procedure.annotations,
-        fallback: `Creates a call builder for ${procedure.rpcName}.${procedure.name}.`,
-      });
-      g.line(
-        `${procedure.clientMethodName}(): Proc${procedure.rpcName}${procedure.name}Builder { return new Proc${procedure.rpcName}${procedure.name}Builder(this.intClient, ${JSON.stringify(procedure.rpcName)}, ${JSON.stringify(procedure.name)}); }`,
-      );
-      g.break();
-    }
-  });
-  g.line("}");
-  g.break();
-
   for (const procedure of context.procs) {
     renderProcedureBuilder(g, procedure);
   }

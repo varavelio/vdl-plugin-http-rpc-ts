@@ -106,7 +106,7 @@ If your schema has no discovered `@httpRpc` or `@proc` annotations, no files are
 For `target "client"`:
 
 - `NewClient(baseURL).build()` to create a typed client.
-- Flattened procedure builders under `client.procs.*()`.
+- Typed procedure builders under `client.rpcs.<rpc>().procs.*()`.
 - Global and proc-level headers (static or dynamic providers).
 - Interceptors with typed `inputAs<T>()` input access.
 - Retry/timeout for procedures.
@@ -169,7 +169,7 @@ const client = NewClient("http://localhost:3000/rpc")
   .withGlobalHeader("authorization", "Bearer <token>")
   .build();
 
-const procOutput = await client.procs.messagesSend().execute({
+const procOutput = await client.rpcs.messages().procs.send().execute({
   roomId: "room-1",
   text: "hello",
 });

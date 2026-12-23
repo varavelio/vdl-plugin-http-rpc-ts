@@ -110,6 +110,18 @@ describe("generate", () => {
     expect(fileContent(output, "client.ts")).toContain(
       'this.intClient.setRPCRetryConfig("Messages", normalizeRetryConfig(config, 3));',
     );
+    expect(fileContent(output, "client.ts")).not.toContain(
+      "public readonly procs: ProcRegistry;",
+    );
+    expect(fileContent(output, "client.ts")).not.toContain(
+      "class ProcRegistry",
+    );
+    expect(fileContent(output, "client.ts")).not.toContain(
+      "messagesSendMessage():",
+    );
+    expect(
+      fileContent(output, "client.ts").match(/sendMessage\(\):/g),
+    ).toHaveLength(1);
     expect(fileContent(output, "client.ts")).not.toContain("VDLProcedures");
     expect(fileContent(output, "client.ts")).not.toContain("VDLStreams");
     expect(fileContent(output, "client.ts")).not.toContain("StreamRegistry");

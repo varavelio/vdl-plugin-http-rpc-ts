@@ -28,7 +28,6 @@ export type ProcDescriptor = {
   rpcName: string;
   rpcAccessorName: string;
   name: string;
-  clientMethodName: string;
   serverMethodName: string;
   procTypeName: string;
   inputTypeName?: string;

@@ -10,7 +10,7 @@ import {
 } from "@varavel/vdl-plugin-sdk/utils/deprecations";
 import { getAnnotation } from "@varavel/vdl-plugin-sdk/utils/ir";
 import * as strings from "@varavel/vdl-plugin-sdk/utils/strings";
-import { toClientProcMethodName, toInlineTypeName } from "../../shared/naming";
+import { toInlineTypeName } from "../../shared/naming";
 import type {
   GeneratorContext,
   GeneratorOptions,
@@ -93,7 +93,6 @@ function buildProcDescriptor(
     rpcName: serviceType.name,
     rpcAccessorName: strings.camelCase(serviceType.name),
     name: field.name,
-    clientMethodName: toClientProcMethodName(serviceType.name, field.name),
     serverMethodName: field.name,
     procTypeName,
     inputTypeName: inputField
